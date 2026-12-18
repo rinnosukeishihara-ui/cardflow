@@ -859,7 +859,6 @@
       const payload = {
         contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType, data: base64ImageData } }] }],
         generationConfig: {
-          thinkingConfig: { thinkingBudget: 0 },
           responseMimeType: 'application/json',
           responseSchema: {
             type: 'OBJECT',
