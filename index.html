@@ -853,7 +853,7 @@
         openSettingsModal();
         throw new Error('API_KEY_MISSING');
       }
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash:generateContent?key=${apiKey}`;
       const prompt = 'この名刺の画像から情報を正確に読み取り、指定されたJSON形式で出力してください。読み取れない項目は空文字("")にしてください。ふりがな（nameKana, companyKana）は、ひらがなで推測して入力してください（例: さとう けんた、ねくすといのべーしょん）。株式会社などの法人格はcompanyKanaから省いて構いません。';
 
       const payload = {
