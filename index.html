@@ -268,4 +268,785 @@
           </div>
           <div>
             <label for="inputRole" class="block text-sm font-medium text-slate-700 mb-1">役職</label>
-            <input id="inputRole" type="text" placeholder="例: 部長" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-
+            <input id="inputRole" type="text" placeholder="例: 部長" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="inputPhone" class="block text-sm font-medium text-slate-700 mb-1">電話番号</label>
+            <input id="inputPhone" type="tel" placeholder="例: 03-1234-5678" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          </div>
+          <div>
+            <label for="inputEmail" class="block text-sm font-medium text-slate-700 mb-1">メールアドレス</label>
+            <input id="inputEmail" type="email" placeholder="例: k.sato@example.co.jp" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="inputAddress" class="block text-sm font-medium text-slate-700 mb-1">住所</label>
+          <input id="inputAddress" type="text" placeholder="例: 〒100-0005 東京都千代田区丸の内1-1-1" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+        </div>
+
+        <div>
+          <label for="inputWebsite" class="block text-sm font-medium text-slate-700 mb-1">Webサイト</label>
+          <input id="inputWebsite" type="url" placeholder="例: https://example.co.jp" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+        </div>
+
+        <div>
+          <label for="inputMemo" class="block text-sm font-medium text-slate-700 mb-1">備考・メモ</label>
+          <textarea id="inputMemo" rows="4" placeholder="会った場所、話した内容、紹介者、次回の連絡予定などを記録..." class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-y min-h-[96px]"></textarea>
+        </div>
+      </form>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button id="cancelFormBtn" type="button" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">キャンセル</button>
+        <button id="saveCardBtn" type="submit" form="cardForm" class="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 shadow-sm transition-colors">
+          <i data-lucide="check" class="w-4 h-4"></i>
+          <span id="saveCardBtnText">保存する</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 削除確認モーダル -->
+  <div id="deleteModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">名刺を削除しますか？</h3>
+      <p class="text-sm text-slate-500 mt-1.5">
+        <span id="deleteTargetName" class="font-semibold text-slate-700"></span> さんの名刺データを完全に削除します。この操作は取り消せません。
+      </p>
+      <div class="mt-6 flex items-center justify-center gap-3">
+        <button id="cancelDeleteBtn" type="button" class="flex-1 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">キャンセル</button>
+        <button id="confirmDeleteBtn" type="button" class="flex-1 px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 shadow-sm transition-colors">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 設定モーダル -->
+  <div id="settingsModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-brand-600"></i>
+          設定（AI読み取り・自動同期）
+        </h2>
+        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors" aria-label="閉じる">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          APIキーや同期URLはお使いの端末のブラウザ（localStorage）にのみ保存され、外部に公開されません。
+        </p>
+        <div>
+          <label for="inputApiKey" class="block text-sm font-medium text-slate-700 mb-1">Gemini APIキー</label>
+          <input id="inputApiKey" type="password" placeholder="AIzaSy..." autocomplete="off" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          <p class="text-[11px] text-slate-500 mt-1.5">※未設定のままでも、手入力・検索・CSV出力などはすべて使えます。</p>
+        </div>
+        <div class="pt-3 border-t border-slate-200">
+          <label for="inputGasUrl" class="block text-sm font-medium text-slate-700 mb-1 flex items-center gap-1.5">
+            <i data-lucide="cloud" class="w-4 h-4 text-emerald-600"></i>
+            Googleスプレッドシート同期URL（GAS）
+          </label>
+          <input id="inputGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+          <p class="text-[11px] text-slate-500 mt-1.5">※スマホとPCの両方に同じURLを貼ると、名刺データが自動で同期されます。</p>
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <button id="clearApiKeyBtn" type="button" class="px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors">設定をクリア</button>
+        <div class="flex items-center gap-2">
+          <button id="cancelSettingsBtn" type="button" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">キャンセル</button>
+          <button id="saveSettingsBtn" type="button" class="px-4 py-2 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 shadow-sm transition-colors">保存する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[70] pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toastMessage">保存しました</span>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'cardflow_business_cards_v2';
+    const API_KEY_STORAGE_KEY = 'cardflow_gemini_api_key';
+    const GAS_URL_STORAGE_KEY = 'cardflow_gas_sync_url';
+    const TAGS = ['すべて', '取引先', '見込み', '社内', 'その他'];
+    const TAG_STYLES = {
+      '取引先': 'bg-blue-50 text-blue-700 border-blue-200',
+      '見込み': 'bg-amber-50 text-amber-700 border-amber-200',
+      '社内': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      'その他': 'bg-slate-100 text-slate-600 border-slate-200'
+    };
+
+    const SAMPLE_CARDS = [
+      {
+        id: 'sample-1', name: '佐藤 健太', nameKana: 'さとう けんた',
+        company: '株式会社ネクストイノベーション', companyKana: 'ねくすといのべーしょん',
+        department: '法人営業部', role: '部長', phone: '03-1234-5678',
+        email: 'k.sato@next-innov.example.jp', address: '〒100-0005 東京都千代田区丸の内1-1-1',
+        website: 'https://next-innov.example.jp', tag: '取引先',
+        memo: '2026年春の展示会で名刺交換。クラウド移行案件について来月再ヒアリング予定。',
+        updatedAt: Date.now() - 1000 * 60 * 60 * 24 * 2
+      },
+      {
+        id: 'sample-2', name: '高橋 美咲', nameKana: 'たかはし みさき',
+        company: '青空デザインスタジオ株式会社', companyKana: 'あおぞらでざいんすたじお',
+        department: 'クリエイティブ部', role: 'アートディレクター', phone: '03-9876-5432',
+        email: 'takahashi@aozora-design.example.jp', address: '〒150-0001 東京都渋谷区神宮前3-2-1',
+        website: 'https://aozora-design.example.jp', tag: '見込み',
+        memo: 'Webサイトリニューアルの相談あり。予算感は150〜200万円程度。鈴木様からの紹介。',
+        updatedAt: Date.now() - 1000 * 60 * 60 * 12
+      },
+      {
+        id: 'sample-3', name: '伊藤 誠', nameKana: 'いとう まこと',
+        company: '株式会社サンプルテック', companyKana: 'さんぷるてっく',
+        department: 'プロダクト開発部', role: 'エンジニアリングマネージャー', phone: '090-1122-3344',
+        email: 'm.ito@sampletech.example.jp', address: '〒106-0032 東京都港区六本木6-10-1',
+        website: 'https://sampletech.example.jp', tag: '社内',
+        memo: '新規プロジェクトのテックリード。毎週水曜10時に定例MTG。',
+        updatedAt: Date.now() - 1000 * 60 * 60 * 48
+      }
+    ];
+
+    let cards = [];
+    let selectedTag = 'すべて';
+    let searchQuery = '';
+    let sortBy = 'updated';
+    let currentView = 'grid';
+    let activeCardId = null;
+    let toastTimer = null;
+    let lastScannedFile = null;
+
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const sortSelect = document.getElementById('sortSelect');
+    const gridViewBtn = document.getElementById('gridViewBtn');
+    const listViewBtn = document.getElementById('listViewBtn');
+    const tagFilterContainer = document.getElementById('tagFilterContainer');
+    const cardsContainer = document.getElementById('cardsContainer');
+    const emptyState = document.getElementById('emptyState');
+    const cardCount = document.getElementById('cardCount');
+    const detailModal = document.getElementById('detailModal');
+    const formModal = document.getElementById('formModal');
+    const deleteModal = document.getElementById('deleteModal');
+    const settingsModal = document.getElementById('settingsModal');
+    const cardForm = document.getElementById('cardForm');
+
+    function init() {
+      loadCards();
+      renderTagFilters();
+      renderCards();
+      bindEvents();
+      updateSyncButtonVisibility();
+      if (getGasUrl()) syncFromSheet(false);
+    }
+
+    function getGasUrl() {
+      return (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+    }
+
+    function updateSyncButtonVisibility() {
+      const btn = document.getElementById('syncNowBtn');
+      if (!btn) return;
+      if (getGasUrl()) btn.classList.remove('hidden');
+      else btn.classList.add('hidden');
+    }
+
+    async function syncFromSheet(showMessage = true) {
+      const url = getGasUrl();
+      if (!url) return;
+      const syncIcon = document.getElementById('syncIcon');
+      if (syncIcon) syncIcon.classList.add('animate-spin');
+      try {
+        const res = await fetch(url, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.status === 'ok' && Array.isArray(data.cards)) {
+          cards = data.cards;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+          renderTagFilters();
+          renderCards();
+          if (showMessage) showToast('スプレッドシートから同期しました');
+        }
+      } catch (err) {
+        console.error('Sync GET error:', err);
+        if (showMessage) showToast('同期に失敗しました（URLを確認してください）');
+      } finally {
+        if (syncIcon) syncIcon.classList.remove('animate-spin');
+      }
+    }
+
+    async function syncToSheet() {
+      const url = getGasUrl();
+      if (!url) return;
+      const syncIcon = document.getElementById('syncIcon');
+      if (syncIcon) syncIcon.classList.add('animate-spin');
+      try {
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ cards })
+        });
+      } catch (err) {
+        console.error('Sync POST error:', err);
+        showToast('スプレッドシートへの保存に失敗しました');
+      } finally {
+        if (syncIcon) syncIcon.classList.remove('animate-spin');
+      }
+    }
+
+    function loadCards() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) { cards = parsed; return; }
+        }
+      } catch (e) { console.error(e); }
+      cards = [...SAMPLE_CARDS];
+      saveCards();
+    }
+
+    function saveCards() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cards)); } catch (e) { console.error(e); }
+      if (getGasUrl()) syncToSheet();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function getTagStyle(tag) {
+      return TAG_STYLES[tag] || TAG_STYLES['その他'];
+    }
+
+    function getInitial(name) {
+      return (name || '?').trim().charAt(0).toUpperCase();
+    }
+
+    function getFilteredCards() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = cards.filter((c) => {
+        if (selectedTag !== 'すべて' && c.tag !== selectedTag) return false;
+        if (!q) return true;
+        return [c.name, c.nameKana, c.company, c.companyKana, c.department, c.role, c.email, c.phone, c.address, c.memo]
+          .some((field) => String(field || '').toLowerCase().includes(q));
+      });
+
+      return filtered.sort((a, b) => {
+        if (sortBy === 'name_asc') {
+          return (a.nameKana || a.name || '').localeCompare(b.nameKana || b.name || '', 'ja');
+        }
+        if (sortBy === 'company_asc') {
+          return (a.companyKana || a.company || '').localeCompare(b.companyKana || b.company || '', 'ja');
+        }
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+    }
+
+    function renderTagFilters() {
+      tagFilterContainer.innerHTML = TAGS.map((tag) => {
+        const count = tag === 'すべて' ? cards.length : cards.filter((c) => c.tag === tag).length;
+        const active = selectedTag === tag;
+        return `
+          <button type="button" data-tag="${escapeHtml(tag)}" class="tag-filter-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+            <span>${escapeHtml(tag)}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${count}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function renderCards() {
+      const filtered = getFilteredCards();
+      cardCount.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        cardsContainer.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      if (currentView === 'grid') {
+        cardsContainer.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4';
+        cardsContainer.innerHTML = filtered.map((card) => `
+          <article data-card-id="${escapeHtml(card.id)}" class="card-item bg-white border border-slate-200 rounded-2xl p-5 cursor-pointer business-card-shadow transition-all hover:-translate-y-0.5 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-500 truncate">${escapeHtml(card.company || '会社名未設定')}</p>
+                <h3 class="text-lg font-bold text-slate-900 truncate mt-0.5">${escapeHtml(card.name)}</h3>
+                <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml([card.department, card.role].filter(Boolean).join(' / ') || '部署・役職なし')}</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 font-bold text-sm flex items-center justify-center shrink-0">${escapeHtml(getInitial(card.name))}</div>
+            </div>
+            <div class="space-y-1.5 text-xs text-slate-600 pt-3 border-t border-slate-100">
+              ${card.phone ? `<div class="flex items-center gap-2 truncate"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span class="truncate">${escapeHtml(card.phone)}</span></div>` : ''}
+              ${card.email ? `<div class="flex items-center gap-2 truncate"><i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span class="truncate">${escapeHtml(card.email)}</span></div>` : ''}
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${getTagStyle(card.tag)}">${escapeHtml(card.tag || 'その他')}</span>
+              ${card.memo ? `<span class="inline-flex items-center gap-1 text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md"><i data-lucide="sticky-note" class="w-3 h-3"></i>メモあり</span>` : ''}
+            </div>
+          </article>`).join('');
+      } else {
+        cardsContainer.className = 'bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm divide-y divide-slate-100';
+        cardsContainer.innerHTML = filtered.map((card) => `
+          <div data-card-id="${escapeHtml(card.id)}" class="card-item px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 cursor-pointer transition-colors">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 font-bold text-sm flex items-center justify-center shrink-0">${escapeHtml(getInitial(card.name))}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(card.name)}</h3>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border shrink-0 ${getTagStyle(card.tag)}">${escapeHtml(card.tag || 'その他')}</span>
+                </div>
+                <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml([card.company, card.department, card.role].filter(Boolean).join(' / ') || '詳細未登録')}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 text-xs text-slate-600 shrink-0 pl-13 sm:pl-0">
+              ${card.phone ? `<span class="hidden md:inline-flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i>${escapeHtml(card.phone)}</span>` : ''}
+              ${card.email ? `<span class="hidden lg:inline-flex items-center gap-1.5 max-w-[220px] truncate"><i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span class="truncate">${escapeHtml(card.email)}</span></span>` : ''}
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+            </div>
+          </div>`).join('');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openDetailModal(id) {
+      const card = cards.find((c) => c.id === id);
+      if (!card) return;
+      activeCardId = id;
+      document.getElementById('detailTagBadge').textContent = card.tag || 'その他';
+      document.getElementById('detailCompany').textContent = card.company || '会社名未設定';
+      document.getElementById('detailName').textContent = card.name;
+      document.getElementById('detailDeptRole').textContent = [card.department, card.role].filter(Boolean).join(' / ') || '';
+
+      const actions = [
+        card.phone ? `<a href="tel:${escapeHtml(card.phone)}" class="flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl bg-slate-50 hover:bg-brand-50 text-slate-700 hover:text-brand-700 border border-slate-200 transition-colors text-xs font-medium"><i data-lucide="phone" class="w-4 h-4"></i>電話</a>` : `<div class="flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl bg-slate-50 text-slate-300 border border-slate-100 text-xs font-medium"><i data-lucide="phone" class="w-4 h-4"></i>電話</div>`,
+        card.email ? `<a href="mailto:${escapeHtml(card.email)}" class="flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl bg-slate-50 hover:bg-brand-50 text-slate-700 hover:text-brand-700 border border-slate-200 transition-colors text-xs font-medium"><i data-lucide="mail" class="w-4 h-4"></i>メール</a>` : `<div class="flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl bg-slate-50 text-slate-300 border border-slate-100 text-xs font-medium"><i data-lucide="mail" class="w-4 h-4"></i>メール</div>`,
+        card.website ? `<a href="${escapeHtml(card.website)}" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl bg-slate-50 hover:bg-brand-50 text-slate-700 hover:text-brand-700 border border-slate-200 transition-colors text-xs font-medium"><i data-lucide="globe" class="w-4 h-4"></i>Web</a>` : `<div class="flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl bg-slate-50 text-slate-300 border border-slate-100 text-xs font-medium"><i data-lucide="globe" class="w-4 h-4"></i>Web</div>`
+      ];
+      document.getElementById('detailQuickActions').innerHTML = actions.join('');
+
+      const infoRows = [
+        { icon: 'phone', label: '電話番号', val: card.phone },
+        { icon: 'mail', label: 'メール', val: card.email },
+        { icon: 'map-pin', label: '住所', val: card.address },
+        { icon: 'globe', label: 'Webサイト', val: card.website }
+      ].filter((r) => r.val);
+
+      document.getElementById('detailInfoList').innerHTML = infoRows.map((row) => `
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <i data-lucide="${row.icon}" class="w-4 h-4 text-slate-400 mt-0.5 shrink-0"></i>
+            <div class="min-w-0">
+              <p class="text-[11px] text-slate-500">${row.label}</p>
+              <p class="text-sm text-slate-800 break-all">${escapeHtml(row.val)}</p>
+            </div>
+          </div>
+          <button type="button" data-copy="${escapeHtml(row.val)}" class="copy-btn shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-brand-700 hover:bg-brand-50 transition-colors" title="コピー">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+          </button>
+        </div>`).join('') || '<p class="text-xs text-slate-400 text-center py-2">連絡先情報は未登録です</p>';
+
+      const memoWrap = document.getElementById('detailMemoWrap');
+      if (card.memo) {
+        document.getElementById('detailMemo').textContent = card.memo;
+        memoWrap.classList.remove('hidden');
+      } else {
+        memoWrap.classList.add('hidden');
+      }
+
+      detailModal.classList.remove('hidden');
+      detailModal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      detailModal.classList.add('hidden');
+      detailModal.classList.remove('flex');
+    }
+
+    function openFormModal(card = null) {
+      cardForm.reset();
+      lastScannedFile = null;
+      document.getElementById('downloadScannedImageBtn').classList.add('hidden');
+      document.getElementById('scanStatus').classList.add('hidden');
+
+      if (card) {
+        document.getElementById('formModalTitle').textContent = '名刺を編集';
+        document.getElementById('saveCardBtnText').textContent = '更新する';
+        document.getElementById('cardId').value = card.id;
+        document.getElementById('inputName').value = card.name || '';
+        document.getElementById('inputNameKana').value = card.nameKana || '';
+        document.getElementById('inputTag').value = card.tag || '取引先';
+        document.getElementById('inputCompany').value = card.company || '';
+        document.getElementById('inputCompanyKana').value = card.companyKana || '';
+        document.getElementById('inputDepartment').value = card.department || '';
+        document.getElementById('inputRole').value = card.role || '';
+        document.getElementById('inputPhone').value = card.phone || '';
+        document.getElementById('inputEmail').value = card.email || '';
+        document.getElementById('inputAddress').value = card.address || '';
+        document.getElementById('inputWebsite').value = card.website || '';
+        document.getElementById('inputMemo').value = card.memo || '';
+      } else {
+        document.getElementById('formModalTitle').textContent = '名刺を新規登録';
+        document.getElementById('saveCardBtnText').textContent = '保存する';
+        document.getElementById('cardId').value = '';
+      }
+
+      formModal.classList.remove('hidden');
+      formModal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeFormModal() {
+      formModal.classList.add('hidden');
+      formModal.classList.remove('flex');
+    }
+
+    function openDeleteModal(id) {
+      const card = cards.find((c) => c.id === id);
+      if (!card) return;
+      activeCardId = id;
+      document.getElementById('deleteTargetName').textContent = card.name;
+      deleteModal.classList.remove('hidden');
+      deleteModal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDeleteModal() {
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+    }
+
+    function confirmDelete() {
+      if (!activeCardId) return;
+      cards = cards.filter((c) => c.id !== activeCardId);
+      saveCards();
+      renderTagFilters();
+      renderCards();
+      closeDeleteModal();
+      closeDetailModal();
+      showToast('名刺を削除しました');
+      activeCardId = null;
+    }
+
+    function openSettingsModal() {
+      document.getElementById('inputApiKey').value = localStorage.getItem(API_KEY_STORAGE_KEY) || '';
+      document.getElementById('inputGasUrl').value = localStorage.getItem(GAS_URL_STORAGE_KEY) || '';
+      settingsModal.classList.remove('hidden');
+      settingsModal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); }, 2600);
+    }
+
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('クリップボードにコピーしました');
+      } catch (e) {
+        showToast('コピーに失敗しました');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function downloadCardImage(file) {
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const ts = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      const ext = (file.name && file.name.includes('.')) ? file.name.split('.').pop() : 'jpg';
+      a.href = url;
+      a.download = `meishi_${ts}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          resolve(result.includes(',') ? result.split(',')[1] : result);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function callGeminiOcr(base64ImageData, mimeType) {
+      const apiKey = (localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim();
+      if (!apiKey) {
+        openSettingsModal();
+        throw new Error('API_KEY_MISSING');
+      }
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const prompt = 'この名刺の画像から情報を正確に読み取り、指定されたJSON形式で出力してください。読み取れない項目は空文字("")にしてください。ふりがな（nameKana, companyKana）は、ひらがなで推測して入力してください（例: さとう けんた、ねくすといのべーしょん）。株式会社などの法人格はcompanyKanaから省いて構いません。';
+
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType, data: base64ImageData } }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              name: { type: 'STRING' }, nameKana: { type: 'STRING' },
+              company: { type: 'STRING' }, companyKana: { type: 'STRING' },
+              department: { type: 'STRING' }, role: { type: 'STRING' },
+              phone: { type: 'STRING' }, email: { type: 'STRING' },
+              address: { type: 'STRING' }, website: { type: 'STRING' },
+              memo: { type: 'STRING' }
+            }
+          }
+        }
+      };
+
+      const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (!response.ok) throw new Error(`API error: ${response.status}`);
+      const result = await response.json();
+      const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      return text ? JSON.parse(text) : null;
+    }
+
+    async function handleScanCardImage(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      lastScannedFile = file;
+      document.getElementById('downloadScannedImageBtn').classList.remove('hidden');
+      if (document.getElementById('autoSaveImageCheckbox').checked) downloadCardImage(file);
+
+      const scanStatus = document.getElementById('scanStatus');
+      const scanStatusText = document.getElementById('scanStatusText');
+      scanStatus.classList.remove('hidden');
+      scanStatusText.textContent = '名刺を解析しています...';
+
+      try {
+        const base64 = await fileToBase64(file);
+        const data = await callGeminiOcr(base64, file.type || 'image/jpeg');
+        if (data) {
+          if (data.name) document.getElementById('inputName').value = data.name;
+          if (data.nameKana) document.getElementById('inputNameKana').value = data.nameKana;
+          if (data.company) document.getElementById('inputCompany').value = data.company;
+          if (data.companyKana) document.getElementById('inputCompanyKana').value = data.companyKana;
+          if (data.department) document.getElementById('inputDepartment').value = data.department;
+          if (data.role) document.getElementById('inputRole').value = data.role;
+          if (data.phone) document.getElementById('inputPhone').value = data.phone;
+          if (data.email) document.getElementById('inputEmail').value = data.email;
+          if (data.address) document.getElementById('inputAddress').value = data.address;
+          if (data.website) document.getElementById('inputWebsite').value = data.website;
+          if (data.memo) document.getElementById('inputMemo').value = data.memo;
+          showToast('名刺の情報を自動入力しました');
+        }
+      } catch (err) {
+        if (err.message === 'API_KEY_MISSING') {
+          showToast('先に「設定」からGemini APIキーを入力してください');
+        } else {
+          showToast('読み取りに失敗しました');
+        }
+      } finally {
+        scanStatus.classList.add('hidden');
+      }
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('cardId').value;
+      const name = document.getElementById('inputName').value.trim();
+      if (!name) return;
+
+      const cardData = {
+        id: id || 'card-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        name,
+        nameKana: document.getElementById('inputNameKana').value.trim(),
+        tag: document.getElementById('inputTag').value,
+        company: document.getElementById('inputCompany').value.trim(),
+        companyKana: document.getElementById('inputCompanyKana').value.trim(),
+        department: document.getElementById('inputDepartment').value.trim(),
+        role: document.getElementById('inputRole').value.trim(),
+        phone: document.getElementById('inputPhone').value.trim(),
+        email: document.getElementById('inputEmail').value.trim(),
+        address: document.getElementById('inputAddress').value.trim(),
+        website: document.getElementById('inputWebsite').value.trim(),
+        memo: document.getElementById('inputMemo').value.trim(),
+        updatedAt: Date.now()
+      };
+
+      if (id) {
+        const index = cards.findIndex((c) => c.id === id);
+        if (index !== -1) cards[index] = cardData;
+        showToast('名刺を更新しました');
+      } else {
+        cards.unshift(cardData);
+        showToast('新しい名刺を登録しました');
+      }
+      saveCards();
+      renderTagFilters();
+      renderCards();
+      closeFormModal();
+    }
+
+    function exportCSV() {
+      const headers = ['氏名', 'ふりがな（氏名）', '会社名', 'ふりがな（会社名）', '部署', '役職', 'タグ', '電話番号', 'メールアドレス', '住所', 'Webサイト', 'メモ'];
+      const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+      const rows = cards.map((c) => [c.name, c.nameKana, c.company, c.companyKana, c.department, c.role, c.tag, c.phone, c.email, c.address, c.website, c.memo].map(esc).join(','));
+      const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cardflow_export_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('CSVを出力しました');
+    }
+
+    function bindEvents() {
+      document.getElementById('syncNowBtn').addEventListener('click', () => syncFromSheet(true));
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('closeSettingsBtn').addEventListener('click', closeSettingsModal);
+      document.getElementById('cancelSettingsBtn').addEventListener('click', closeSettingsModal);
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        const key = document.getElementById('inputApiKey').value.trim();
+        if (key) localStorage.setItem(API_KEY_STORAGE_KEY, key);
+        else localStorage.removeItem(API_KEY_STORAGE_KEY);
+        const gasUrl = document.getElementById('inputGasUrl').value.trim();
+        if (gasUrl) {
+          localStorage.setItem(GAS_URL_STORAGE_KEY, gasUrl);
+          showToast('設定を保存し、スプレッドシートと同期します');
+        } else {
+          localStorage.removeItem(GAS_URL_STORAGE_KEY);
+          showToast('設定を保存しました');
+        }
+        updateSyncButtonVisibility();
+        closeSettingsModal();
+        if (gasUrl) syncFromSheet(true);
+      });
+      document.getElementById('clearApiKeyBtn').addEventListener('click', () => {
+        localStorage.removeItem(API_KEY_STORAGE_KEY);
+        localStorage.removeItem(GAS_URL_STORAGE_KEY);
+        document.getElementById('inputApiKey').value = '';
+        document.getElementById('inputGasUrl').value = '';
+        updateSyncButtonVisibility();
+        showToast('APIキーと同期URLを削除しました');
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !searchQuery);
+        renderCards();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderCards();
+        searchInput.focus();
+      });
+      sortSelect.addEventListener('change', (e) => { sortBy = e.target.value; renderCards(); });
+      gridViewBtn.addEventListener('click', () => {
+        currentView = 'grid';
+        gridViewBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-white text-brand-700 shadow-sm';
+        listViewBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600 hover:text-slate-900';
+        renderCards();
+      });
+      listViewBtn.addEventListener('click', () => {
+        currentView = 'list';
+        listViewBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-white text-brand-700 shadow-sm';
+        gridViewBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600 hover:text-slate-900';
+        renderCards();
+      });
+      tagFilterContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tag-filter-btn');
+        if (!btn) return;
+        selectedTag = btn.dataset.tag;
+        renderTagFilters();
+        renderCards();
+      });
+      document.getElementById('emptyResetBtn').addEventListener('click', () => {
+        selectedTag = 'すべて'; searchQuery = ''; sortBy = 'updated';
+        searchInput.value = ''; sortSelect.value = 'updated';
+        clearSearchBtn.classList.add('hidden');
+        renderTagFilters(); renderCards();
+      });
+      cardsContainer.addEventListener('click', (e) => {
+        const item = e.target.closest('.card-item');
+        if (item) openDetailModal(item.dataset.cardId);
+      });
+      document.getElementById('openAddModalBtn').addEventListener('click', () => openFormModal());
+      document.getElementById('closeFormBtn').addEventListener('click', closeFormModal);
+      document.getElementById('cancelFormBtn').addEventListener('click', closeFormModal);
+      document.getElementById('scanCardInput').addEventListener('change', handleScanCardImage);
+      document.getElementById('downloadScannedImageBtn').addEventListener('click', () => { if (lastScannedFile) downloadCardImage(lastScannedFile); });
+      cardForm.addEventListener('submit', handleFormSubmit);
+      document.getElementById('closeDetailBtn').addEventListener('click', closeDetailModal);
+      document.getElementById('detailEditBtn').addEventListener('click', () => {
+        const card = cards.find((c) => c.id === activeCardId);
+        if (card) { closeDetailModal(); openFormModal(card); }
+      });
+      document.getElementById('detailDeleteBtn').addEventListener('click', () => { if (activeCardId) openDeleteModal(activeCardId); });
+      document.getElementById('detailInfoList').addEventListener('click', (e) => {
+        const btn = e.target.closest('.copy-btn');
+        if (btn) copyToClipboard(btn.dataset.copy);
+      });
+      document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+      document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('resetSampleBtn').addEventListener('click', () => {
+        cards = [...SAMPLE_CARDS];
+        saveCards();
+        selectedTag = 'すべて'; searchQuery = ''; searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderTagFilters(); renderCards();
+        showToast('サンプルデータを復元しました');
+      });
+      [detailModal, formModal, deleteModal, settingsModal].forEach((modal) => {
+        modal.addEventListener('click', (e) => { if (e.target === modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!settingsModal.classList.contains('hidden')) closeSettingsModal();
+          else if (!deleteModal.classList.contains('hidden')) closeDeleteModal();
+          else if (!formModal.classList.contains('hidden')) closeFormModal();
+          else if (!detailModal.classList.contains('hidden')) closeDetailModal();
+        }
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
