@@ -780,51 +780,36 @@
 
     function downloadCardImage(file) {
       const url = URL.createObjectURL(file);
-      const a = document.createElement('a');
-      const now = new Date();
-      const pad = (n) => String(n).padStart(2, '0');
-      const ts = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-      const ext = (file.name && file.name.includes('.')) ? file.name.split('.').pop() : 'jpg';
-      a.href = url;
-      a.download = `meishi_${ts}.${ext}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const result = String(reader.result || '');
-          resolve(result.includes(',') ? result.split(',')[1] : result);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function compressImageToBase64(file, maxWidth = 1600, quality = 0.85) {
+    function compressImageToBase64(file, maxWidth = 1200, quality = 0.8) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         const url = URL.createObjectURL(file);
-        img.onload = () => {
+        const timer = setTimeout(() => {
           URL.revokeObjectURL(url);
-          let { width, height } = img;
-          if (width > maxWidth) {
-            height = Math.round((height * maxWidth) / width);
-            width = maxWidth;
+          reject(new Error('画像の読み込みがタイムアウトしました'));
+        }, 10000);
+        img.onload = () => {
+          clearTimeout(timer);
+          URL.revokeObjectURL(url);
+          try {
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+          } catch (err) {
+            fileToBase64(file).then((base64) => resolve({ base64, mimeType: file.type || 'image/jpeg' })).catch(reject);
           }
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', quality);
-          resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
         };
         img.onerror = async () => {
+          clearTimeout(timer);
           URL.revokeObjectURL(url);
           try {
             const base64 = await fileToBase64(file);
@@ -864,7 +849,23 @@
         }
       };
 
-      const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
+      let response;
+      try {
+        response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+      } catch (err) {
+        if (err.name === 'AbortError') throw new Error('通信がタイムアウトしました（電波状況を確認してください）');
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+
       if (!response.ok) {
         let errDetail = '';
         try {
