@@ -853,7 +853,6 @@
         openSettingsModal();
         throw new Error('API_KEY_MISSING');
       }
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash:generateContent?key=${apiKey}`;
       const prompt = 'この名刺の画像から情報を正確に読み取り、指定されたJSON形式で出力してください。読み取れない項目は空文字("")にしてください。ふりがな（nameKana, companyKana）は、ひらがなで推測して入力してください（例: さとう けんた、ねくすといのべーしょん）。株式会社などの法人格はcompanyKanaから省いて構いません。';
 
       const payload = {
@@ -874,34 +873,46 @@
         }
       };
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 25000);
-      let response;
-      try {
-        response = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          signal: controller.signal
-        });
-      } catch (err) {
-        if (err.name === 'AbortError') throw new Error('通信がタイムアウトしました（電波状況を確認してください）');
-        throw err;
-      } finally {
-        clearTimeout(timeoutId);
-      }
+      // 利用可能なモデルを順番に試す（404エラー回避のため）
+      const models = ['gemini-3-flash-preview', 'gemini-2.5-flash-preview-05-20', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+      let lastError = null;
 
-      if (!response.ok) {
-        let errDetail = '';
+      for (const model of models) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 25000);
         try {
-          const errJson = await response.json();
-          errDetail = errJson?.error?.message || '';
-        } catch (_) {}
-        throw new Error(`API error: ${response.status} ${errDetail}`);
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+
+          if (!response.ok) {
+            let errDetail = '';
+            try {
+              const errJson = await response.json();
+              errDetail = errJson?.error?.message || '';
+            } catch (_) {}
+            lastError = new Error(`API error (${model}): ${response.status} ${errDetail}`);
+            // 404（モデルが見つからない・廃止）の場合は次のモデルを試す
+            if (response.status === 404) continue;
+            throw lastError;
+          }
+
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          return text ? JSON.parse(text) : null;
+        } catch (err) {
+          clearTimeout(timeoutId);
+          if (err.name === 'AbortError') throw new Error('通信がタイムアウトしました（電波状況を確認してください）');
+          lastError = err;
+          if (!String(err.message).includes('404')) throw err;
+        }
       }
-      const result = await response.json();
-      const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-      return text ? JSON.parse(text) : null;
+      throw lastError || new Error('利用可能なAIモデルが見つかりませんでした');
     }
 
     async function handleScanCardImage(e) {
